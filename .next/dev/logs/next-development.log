@@ -1,0 +1,4 @@
+{"timestamp":"00:01:16.517","source":"Server","level":"WARN","message":"⚠ Slow filesystem detected. The benchmark took 578ms. If \\\\?\\C:\\Users\\User\\Desktop\\usta-top-app-updated\\.next\\dev is a network drive, consider moving it to a local folder.\nSee more: https://nextjs.org/docs/app/guides/local-development"}
+{"timestamp":"00:01:45.688","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:01:49.404","source":"Server","level":"LOG","message":"○ Compiling / ..."}
+{"timestamp":"00:02:57.508","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}

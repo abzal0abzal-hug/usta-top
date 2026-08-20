@@ -1,0 +1,365 @@
+@import "tailwindcss";
+
+/* Make Tailwind's `dark:` variant follow the app's manual .dark class
+   toggle (set via JS/localStorage in layout.tsx) instead of the OS-level
+   prefers-color-scheme media query, which is Tailwind v4's default and
+   does not match how this app's theme switcher actually works. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Светлый фон + однотонная красная палитра (без оранжевого) */
+  --color-bg: #faf9f7;
+  --color-bg-soft: #f3efeb;
+  --color-surface: #ffffff;
+  --color-surface-dark: #1a1214;
+
+  /* Основной и акцент — красный */
+  --color-primary: #721E1E;
+  --color-primary-dark: #5a1717;
+  --color-primary-light: #a33a3a;
+
+  --color-accent: #721E1E;
+  --color-accent-dark: #4a1212;
+  --color-accent-light: #9e4040;
+
+  /* Бывшие «разноцветные» токены → оттенки красного / нейтрали */
+  --color-gold: #8b2a2a;
+  --color-teal: #7a2424;
+  --color-teal-dark: #5a1717;
+  --color-violet: #6e1f1f;
+  --color-violet-dark: #4a1212;
+  --color-blue: #721E1E;
+
+  --color-ink: #1a1520;
+  --color-ink-soft: #5c5566;
+  --color-ink-faint: #8a8494;
+
+  --color-line: #ebe6e1;
+
+  /* Populated at runtime by next/font in layout.tsx via CSS variables,
+     with static fallbacks so nothing breaks if the variables are absent. */
+  --font-display: var(--font-spectral), "Georgia", serif;
+  --font-sans: var(--font-manrope), "Segoe UI", sans-serif;
+
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+}
+
+/* ---------- Тёмная тема ----------
+   Tailwind v4 генерирует утилиты через var(--color-*), поэтому достаточно
+   переопределить переменные темы внутри .dark — все bg-*, text-*, border-*
+   классы по всему сайту подхватят новые значения без правок компонентов. */
+html.dark {
+  --color-bg: #120e12;
+  --color-bg-soft: #1c161c;
+  --color-surface: #22181f;
+  --color-surface-dark: #0a080a;
+
+  --color-primary: #a33a3a;
+  --color-primary-dark: #721E1E;
+  --color-primary-light: #c45c5c;
+
+  --color-accent: #a33a3a;
+  --color-accent-dark: #5a1717;
+  --color-accent-light: #c45c5c;
+
+  --color-gold: #8b3a3a;
+  --color-teal: #7a3030;
+  --color-teal-dark: #5a1717;
+  --color-violet: #6e2828;
+  --color-violet-dark: #4a1212;
+  --color-blue: #721E1E;
+
+  --color-ink: #f5f0f2;
+  --color-ink-soft: #c9b8c0;
+  --color-ink-faint: #8f7f88;
+
+  --color-line: #342830;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  min-height: 100vh;
+}
+
+/* Полноэкранный бордовый градиент под контентом — всегда на весь viewport */
+.site-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(114, 30, 30, 0.12), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 85% 30%, rgba(114, 30, 30, 0.08), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 50% 90%, rgba(114, 30, 30, 0.1), transparent 55%),
+    var(--color-bg);
+  pointer-events: none;
+}
+html.dark .site-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(114, 30, 30, 0.35), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 85% 30%, rgba(114, 30, 30, 0.25), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 50% 90%, rgba(114, 30, 30, 0.3), transparent 55%),
+    var(--color-bg);
+}
+
+/* Контент по центру — как Testly: широкая колонка, мягкие поля */
+.page-shell {
+  max-width: 72rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  overflow: visible;
+}
+
+@media (min-width: 768px) {
+  .page-shell {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-shell {
+    max-width: 78rem;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .page-shell {
+    max-width: 84rem;
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@keyframes menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-menu-pop {
+  animation: menu-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: top right;
+}
+
+.animate-menu-item {
+  animation: menu-item-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Site-wide animations ---------- */
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50% { transform: translateY(-14px) translateX(6px); }
+}
+
+@keyframes float-slower {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50% { transform: translateY(12px) translateX(-8px); }
+}
+
+@keyframes blob-spin {
+  from { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.08); }
+  to { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes ping-soft {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  75%, 100% { transform: scale(1.9); opacity: 0; }
+}
+
+@keyframes spin-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spin-ccw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes drift-a {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(8px, -10px); }
+  66% { transform: translate(-6px, 6px); }
+}
+
+@keyframes drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-10px, -6px) scale(1.08); }
+}
+
+/* Scroll-reveal: elements start hidden, .is-visible triggers the reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+.animate-float-slower {
+  animation: float-slower 9s ease-in-out infinite;
+}
+.animate-blob-spin {
+  animation: blob-spin 16s linear infinite;
+}
+.animate-pulse-glow {
+  animation: pulse-glow 2.6s ease-in-out infinite;
+}
+.animate-ping-soft {
+  animation: ping-soft 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmer 2.5s linear infinite;
+}
+.animate-spin-cw {
+  animation: spin-cw linear infinite;
+}
+.animate-spin-ccw {
+  animation: spin-ccw linear infinite;
+}
+
+@keyframes spin-gentle {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin-gentle {
+  animation: spin-gentle 10s linear infinite;
+}
+.group:hover .animate-spin-gentle {
+  animation-duration: 3s;
+}
+.animate-sway {
+  animation: sway 6s ease-in-out infinite;
+}
+.animate-drift-a {
+  animation: drift-a 11s ease-in-out infinite;
+}
+.animate-drift-b {
+  animation: drift-b 14s ease-in-out infinite;
+}
+
+/* Gentle hover lift for cards/buttons across the site */
+.hover-lift {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-4px);
+}
+
+.animate-fade-up {
+  animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-fade-in {
+  animation: fade-in 0.9s ease both;
+}
+
+
+/* Гармоничные мягкие тени */
+.soft-shadow {
+  box-shadow:
+    0 1px 2px rgba(26, 21, 32, 0.04),
+    0 4px 12px rgba(26, 21, 32, 0.05),
+    0 12px 28px rgba(114, 30, 30, 0.04);
+}
+.soft-shadow-lg {
+  box-shadow:
+    0 2px 4px rgba(26, 21, 32, 0.04),
+    0 8px 20px rgba(26, 21, 32, 0.06),
+    0 20px 40px rgba(114, 30, 30, 0.06);
+}
+.hover-lift:hover {
+  box-shadow:
+    0 4px 12px rgba(26, 21, 32, 0.06),
+    0 16px 32px rgba(114, 30, 30, 0.08);
+}
